@@ -112,7 +112,7 @@ textarea{min-height:76px;resize:vertical}
     </div>
     <div class="plate"></div>
   </div>
-  <div class="hint" id="hint">点屏幕放烟花 · 点蜡烛许愿</div>
+  <div class="hint" id="hint">点屏幕放烟花 · 点蜡烛许愿 · 生日歌自动播放</div>
 
   <div class="btns">
     <button class="primary" id="boomBtn">✦ 放烟花</button>
@@ -276,31 +276,85 @@ $('cakeArea').onclick=e=>{
   }else{$('hint').textContent='点屏幕放烟花 · 点蜡烛许愿';launch();}
 };
 
-/* 生日歌 WebAudio（双音色+混响感延迟） */
-let audioCtx=null,playing=false;
-$('musicBtn').onclick=async()=>{
- if(playing)return;playing=true;$('musicBtn').textContent='♪ 播放中…';
- audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
- if(audioCtx.state==='suspended')await audioCtx.resume();
- const master=audioCtx.createGain();master.gain.value=.9;master.connect(audioCtx.destination);
- const delay=audioCtx.createDelay();delay.delayTime.value=.28;
- const fb=audioCtx.createGain();fb.gain.value=.22;
- const wet=audioCtx.createGain();wet.gain.value=.16;
- delay.connect(fb).connect(delay);delay.connect(wet).connect(master);
- const notes=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]];
- let t=audioCtx.currentTime+.06;const beat=.42;
- for(const[f,d]of notes){
-  [[f,'triangle',.2],[f*2,'sine',.05]].forEach(([fr,type,vol])=>{
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type=type;o.frequency.value=fr;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);
-    g.gain.exponentialRampToValueAtTime(.001,t+d*beat);
-    o.connect(g);g.connect(master);g.connect(delay);
-    o.start(t);o.stop(t+d*beat+.05);
-  });
-  t+=d*beat;
- }
- setTimeout(()=>{playing=false;$('musicBtn').textContent='♪ 生日歌'},(t-audioCtx.currentTime)*1000);
+/* 生日歌 WebAudio（双音色+混响感延迟）：自动播放，点按钮暂停/继续。
+   浏览器禁止无手势出声：先尝试自动播放，被拦下则等首次触摸/按键立即启动。 */
+let audioCtx=null,master=null,delayNode=null;
+let musicState='idle'; /* idle | pending | playing | paused */
+let loopTimer=null,nextLoopAt=0,pausedRemaining=0,scheduled=false;
+const MUSIC_NOTES=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]];
+const MUSIC_BEAT=.42,MUSIC_GAP=1400; /* 唱完停1.4秒循环，直到点暂停 */
+function musicBtnText(){
+  $('musicBtn').textContent=
+    musicState==='playing'?'❚❚ 暂停生日歌':
+    musicState==='paused'?'▶ 继续生日歌':
+    musicState==='pending'?'♪ 点任意处播放生日歌':'♪ 生日歌';
+}
+function ensureAudio(){
+  if(audioCtx)return;
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  master=audioCtx.createGain();master.gain.value=.9;master.connect(audioCtx.destination);
+  delayNode=audioCtx.createDelay();delayNode.delayTime.value=.28;
+  const fb=audioCtx.createGain();fb.gain.value=.22;
+  const wet=audioCtx.createGain();wet.gain.value=.16;
+  delayNode.connect(fb).connect(delayNode);delayNode.connect(wet).connect(master);
+}
+function scheduleSong(){
+  /* 在当前时刻排一遍旋律，并定时排下一遍（循环） */
+  let t=audioCtx.currentTime+.06;
+  for(const[f,d]of MUSIC_NOTES){
+    [[f,'triangle',.2],[f*2,'sine',.05]].forEach(([fr,type,vol])=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=type;o.frequency.value=fr;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);
+      g.gain.exponentialRampToValueAtTime(.001,t+d*MUSIC_BEAT);
+      o.connect(g);g.connect(master);g.connect(delayNode);
+      o.start(t);o.stop(t+d*MUSIC_BEAT+.05);
+    });
+    t+=d*MUSIC_BEAT;
+  }
+  scheduled=true;
+  nextLoopAt=t+MUSIC_GAP/1000;
+  clearTimeout(loopTimer);
+  loopTimer=setTimeout(()=>{if(musicState==='playing')scheduleSong()},
+    Math.max(0,(nextLoopAt-audioCtx.currentTime)*1000));
+}
+async function startMusic(){
+  ensureAudio();
+  /* 无手势时resume()的Promise可能一直不返回，超时就先按“被拦”处理 */
+  try{await Promise.race([audioCtx.resume(),new Promise(r=>setTimeout(r,350))])}catch(e){}
+  if(audioCtx.state!=='running'){musicState='pending';musicBtnText();return false}
+  if(musicState!=='playing'){
+    musicState='playing';musicBtnText();
+    if(!scheduled)scheduleSong();
+    else if(pausedRemaining>0){ /* 暂停后继续：旋律被suspend冻结，只需恢复循环定时 */
+      clearTimeout(loopTimer);
+      loopTimer=setTimeout(()=>{if(musicState==='playing')scheduleSong()},pausedRemaining);
+      pausedRemaining=0;
+    }
+  }
+  return true;
+}
+async function pauseMusic(){
+  if(musicState!=='playing')return;
+  pausedRemaining=Math.max(0,(nextLoopAt-audioCtx.currentTime)*1000);
+  clearTimeout(loopTimer);
+  musicState='paused';musicBtnText();
+  try{await audioCtx.suspend()}catch(e){}
+}
+/* 尝试自动播放：允许的环境直接唱，被拦则按钮提示点任意处 */
+startMusic();
+/* 首次触摸/按键启动（点音乐按钮本身除外，避免启动后又被点击暂停） */
+function firstGesture(e){
+  if(musicState==='playing'||musicState==='paused')return;
+  if(e.target&&e.target.closest&&e.target.closest('#musicBtn'))return;
+  startMusic();
+}
+document.addEventListener('pointerdown',firstGesture,true);
+document.addEventListener('keydown',firstGesture,true);
+/* 点按钮暂停/继续 */
+$('musicBtn').onclick=()=>{
+  if(musicState==='playing')pauseMusic();
+  else startMusic();
 };
 
 /* 自定义生成链接 */
