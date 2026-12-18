@@ -7,7 +7,7 @@
 <meta property="og:title" content="电子生日蛋糕">
 <meta property="og:description" content="扫码打开，烟花夜空下吹蜡烛许愿，蛋糕和文案都可自定义。">
 <title>电子生日蛋糕</title>
-<meta name="description" content="扫码打开的电子生日蛋糕：放烟花、吹蜡烛、生日歌自动播放，蛋糕层数口味装饰和祝福文案都可自定义。">
+<meta name="description" content="扫码打开的电子生日蛋糕：放烟花、吹蜡烛、点击播放生日歌，蛋糕层数口味装饰和祝福文案都可自定义。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f5d9a8;--rose:#ffb7c9;--accent:#ff7aa2;--accent2:#ffb26b;--ink:#3d2b26;--sub:#8b6f63;--line:rgba(168,120,100,.18)}
@@ -123,6 +123,139 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
 .card .ghost{color:var(--ink);border-color:var(--line);background:#fff}
 @media(max-width:380px){.wrap{padding-left:16px;padding-right:16px}.moon{width:42px;height:42px;top:22px;right:18px}h1{font-size:29px}.msg{font-size:14.5px}.btns{gap:8px}button{font-size:14px}.mini-row button{font-size:11.5px}.grid3{gap:6px}.chip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.glow,.flame-group,.flame-halo,.scroll-cue{animation:none}}
+
+/* ---------- V4 visual refinement ---------- */
+:root{
+ --gold:#f5d9a8;--rose:#ffd0d8;--accent:#e88ba5;--accent2:#d9a96e;
+ --ink:#49362f;--sub:#8f756b;--line:rgba(150,105,83,.18);
+}
+html,body{
+ background:
+  radial-gradient(ellipse at 50% 5%,rgba(79,91,145,.42),transparent 42%),
+  radial-gradient(ellipse at 50% 78%,rgba(95,55,87,.20),transparent 48%),
+  linear-gradient(180deg,#11182f 0%,#0b1024 58%,#080d1d 100%);
+}
+.moon{
+ top:42px;right:max(24px,calc((100vw - 560px)/2));
+ width:56px;height:56px;
+ box-shadow:0 0 38px 12px rgba(250,230,190,.30),0 0 110px 34px rgba(250,230,190,.12);
+}
+.wrap{
+ max-width:560px;
+ padding:calc(34px + env(safe-area-inset-top)) 22px calc(132px + env(safe-area-inset-bottom));
+}
+.eyebrow{
+ gap:13px;color:#f7dfbd;font-size:11px;letter-spacing:.2em;
+}
+.eyebrow .to-label{letter-spacing:.38em}
+h1{
+ margin:16px 0 4px;
+ font-size:clamp(34px,9vw,46px);
+ line-height:1.28;letter-spacing:.035em;
+ filter:drop-shadow(0 7px 28px rgba(255,176,120,.28));
+}
+.divider{width:118px;margin:8px auto 3px}
+.msg{
+ max-width:360px;margin:12px auto 0;
+ font-size:15.5px;line-height:1.9;color:#f5e8d9;
+}
+.from{margin-top:9px;color:#f0b9c8}
+.cake-area{margin:12px auto 0}
+.glow{
+ width:min(410px,96vw);height:min(410px,96vw);
+ background:radial-gradient(circle,rgba(255,193,128,.32),rgba(236,145,171,.13) 43%,transparent 70%);
+}
+#cakeSvg{width:min(410px,91vw);filter:drop-shadow(0 26px 38px rgba(0,0,0,.48))}
+.hint{
+ display:inline-block;margin:5px auto 0;padding:8px 14px;
+ border:1px solid rgba(245,217,168,.17);border-radius:999px;
+ color:#d7d8eb;background:rgba(255,255,255,.045);
+ letter-spacing:.02em;
+}
+.btns{gap:11px;margin-top:16px}
+button{
+ min-height:50px;letter-spacing:.015em;
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button:active{transform:scale(.97)}
+.primary{
+ background:linear-gradient(135deg,#e88da9 0%,#f0a68d 52%,#d9ad75 100%);
+ box-shadow:0 12px 30px rgba(216,126,151,.30),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.ghost{
+ background:rgba(255,255,255,.075);
+ border-color:rgba(255,255,255,.20);
+}
+.mini-row{gap:7px;margin-top:11px}
+.mini-row button{min-height:42px;border-radius:14px}
+.scroll-cue{
+ margin-top:21px;color:#c4c6df;font-size:11px;letter-spacing:.24em;
+}
+.panel{
+ margin-top:20px;padding:24px 20px 24px;border-radius:28px;
+ background:linear-gradient(155deg,rgba(255,252,247,.99),rgba(250,241,230,.98));
+ border:1px solid rgba(255,255,255,.65);
+ box-shadow:0 28px 70px rgba(0,0,0,.38),0 2px 0 rgba(255,255,255,.45) inset;
+}
+.panel h2{font-size:20px;letter-spacing:.02em;color:#49362f}
+.panel .sub{font-size:13px;line-height:1.75;color:#927b70}
+.tabs{
+ padding:5px;border:1px solid rgba(120,80,60,.07);
+ background:rgba(120,80,60,.065);border-radius:17px;
+}
+.tab-btn{min-height:45px;border-radius:13px}
+.tab-btn.active{
+ background:linear-gradient(135deg,#e88da9,#e7a18e);
+ box-shadow:0 6px 16px rgba(213,125,147,.25);
+}
+.sec>label,.sec .lab{letter-spacing:.08em;color:#8d7165}
+.chip{
+ border-radius:15px;background:rgba(255,255,255,.82);
+ border-color:rgba(150,105,83,.16);
+ transition:background .18s,border-color .18s,transform .18s;
+}
+.chip.sel{
+ border-color:#e28ba3;background:rgba(232,141,169,.12);
+ box-shadow:0 0 0 2px rgba(232,141,169,.12);
+}
+.switch-row{background:rgba(135,95,75,.055);border:1px solid rgba(150,105,83,.08)}
+input[type=text],textarea{
+ border-color:rgba(150,105,83,.20);background:#fffefa;border-radius:14px;
+}
+input[type=text]:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,141,169,.12)}
+.panel .primary{min-height:52px}
+#linkOut{background:#fffaf3;border-color:#e8b58c;color:#805b45}
+#qr{box-shadow:0 8px 24px rgba(70,40,25,.10)}
+.sticky-bar{
+ width:min(500px,calc(100vw - 24px));gap:9px;padding:8px;
+ background:rgba(13,17,38,.82);border-color:rgba(245,217,168,.22);
+ box-shadow:0 18px 46px rgba(0,0,0,.48);
+}
+.sticky-bar button{border-radius:999px;min-height:48px}
+.toast{background:rgba(18,21,43,.94);border:1px solid rgba(245,217,168,.18)}
+.card{
+ border:1px solid rgba(255,255,255,.7);
+ box-shadow:0 30px 80px rgba(0,0,0,.48);
+}
+@media(min-width:700px){
+ .wrap{padding-top:48px}
+ .cake-area{margin-top:15px}
+ .panel{padding:28px 26px}
+}
+@media(max-width:420px){
+ .wrap{padding-left:17px;padding-right:17px}
+ .panel{padding:20px 15px 21px;border-radius:24px}
+ .tabs{gap:4px}
+ .tab-btn{font-size:12.5px}
+ .hint{font-size:11.5px;padding:7px 11px}
+ .mini-row{gap:5px}
+ .mini-row button{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){
+ button{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -155,7 +288,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
     </svg>
   </div>
 
-  <div class="hint">点夜空放烟花 · 点蜡烛逐根吹灭 · 生日歌自动播放</div>
+  <div class="hint">点夜空放烟花 · 点蜡烛逐根吹灭 · 点击页面播放生日歌</div>
 
   <div class="btns">
     <button class="primary" id="boomBtn">✦ 放烟花</button>
