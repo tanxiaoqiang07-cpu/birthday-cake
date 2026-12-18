@@ -579,6 +579,78 @@ function resize(){
  for(let i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H*.85,r:Math.random()*1.3+.3,p:Math.random()*6.28});
 }
 addEventListener("resize",resize);resize();
+
+/* ---------- 烟花爆竹声：WebAudio 合成，无外链音频 ---------- */
+let fwCtx=null,fwMaster=null,fwNoiseBuf=null,lastFwSound=-1000,fwRecent=[];
+function ensureFwCtx(){
+ if(fwCtx)return fwCtx;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return null;
+ fwCtx=new AC();
+ const comp=fwCtx.createDynamicsCompressor();
+ comp.threshold.value=-18;comp.ratio.value=8;comp.attack.value=.002;comp.release.value=.18;
+ fwMaster=fwCtx.createGain();fwMaster.gain.value=.16; /* 烟花只做背景，不掩盖生日歌 */
+ fwMaster.connect(comp);comp.connect(fwCtx.destination);
+ const len=fwCtx.sampleRate; /* 1 秒白噪声缓冲，轰鸣和噼啪声共用 */
+ fwNoiseBuf=fwCtx.createBuffer(1,len,fwCtx.sampleRate);
+ const d=fwNoiseBuf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+ return fwCtx;
+}
+/* 浏览器自动播放限制：首次点按后解锁，之前烟花静默 */
+document.addEventListener("pointerdown",()=>{
+ const ac=ensureFwCtx();
+ if(ac&&ac.state==="suspended")ac.resume();
+},{passive:true});
+function fwBoom(r){
+ if(document.hidden)return;
+ if(typeof musicState!=="undefined"&&musicState==="paused")return; /* 暂停音乐时一并静音 */
+ const ac=ensureFwCtx();
+ if(!ac||ac.state!=="running")return; /* 未点按解锁前不出声 */
+ const now=performance.now();
+ if(now-lastFwSound<110)return; /* 连发时限流，避免糊成一团 */
+ lastFwSound=now;
+ fwRecent=fwRecent.filter(t=>now-t<1200);fwRecent.push(now);
+ let vol=1/Math.sqrt(fwRecent.length); /* 同时炸得越多，单发越轻 */
+ if(typeof musicState!=="undefined"&&musicState==="playing")vol*=.5; /* 生日歌播放时烟花自动压低一半 */
+ const t=ac.currentTime+.01;
+ const big=r&&r.type==="ring"?1.15:r&&r.type==="willow"?.85:1;
+ /* 低频轰鸣：正弦音高下滑 */
+ const osc=ac.createOscillator(),og=ac.createGain();
+ osc.type="sine";
+ osc.frequency.setValueAtTime(130*big+Math.random()*30,t);
+ osc.frequency.exponentialRampToValueAtTime(38,t+.42);
+ og.gain.setValueAtTime(0,t);
+ og.gain.linearRampToValueAtTime(.20*vol*big,t+.015);
+ og.gain.exponentialRampToValueAtTime(.001,t+.55);
+ osc.connect(og);og.connect(fwMaster);osc.start(t);osc.stop(t+.6);
+ /* 爆炸噪声主体：低通扫频 */
+ const src=ac.createBufferSource();src.buffer=fwNoiseBuf;
+ src.playbackRate.value=.7+Math.random()*.5;
+ const lp=ac.createBiquadFilter();lp.type="lowpass";
+ lp.frequency.setValueAtTime(2600,t);
+ lp.frequency.exponentialRampToValueAtTime(220,t+.5);
+ const ng=ac.createGain();
+ ng.gain.setValueAtTime(.16*vol*big,t);
+ ng.gain.exponentialRampToValueAtTime(.001,t+.55);
+ src.connect(lp);lp.connect(ng);ng.connect(fwMaster);
+ src.start(t,Math.random()*.4);src.stop(t+.6);
+ /* 噼啪余响：随机小爆点，渐疏渐轻 */
+ const pops=10+Math.floor(Math.random()*8);
+ for(let i=0;i<pops;i++){
+  const pt=t+.06+Math.pow(Math.random(),1.4)*.95;
+  const ps=ac.createBufferSource();ps.buffer=fwNoiseBuf;
+  ps.playbackRate.value=1.4+Math.random()*1.6;
+  const bp=ac.createBiquadFilter();bp.type="bandpass";
+  bp.frequency.value=1600+Math.random()*3200;bp.Q.value=1.1;
+  const pg=ac.createGain();
+  const pv=(.02+Math.random()*.05)*vol*(1-(pt-t));
+  pg.gain.setValueAtTime(pv,pt);
+  pg.gain.exponentialRampToValueAtTime(.001,pt+.045);
+  ps.connect(bp);bp.connect(pg);pg.connect(fwMaster);
+  ps.start(pt,Math.random()*.6);ps.stop(pt+.06);
+ }
+}
 function launch(x,y){
  if(parts.length>MAXP)return;
  const tx=x!==undefined?x:W*(.12+Math.random()*.76);
@@ -588,6 +660,7 @@ function launch(x,y){
   type:["peony","willow","ring","strobe"][Math.floor(Math.random()*4)]});
 }
 function explode(r){
+ fwBoom(r);
  const scale=Math.min(W,520)/390; /* 大屏炸得更大，手机也铺满夜空 */
  const n=r.type==="willow"?175:230;
  for(let i=0;i<n;i++){
@@ -748,7 +821,7 @@ function ensureCtx(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)return null;
   audioCtx=new AC();
-  const master=audioCtx.createGain();master.gain.value=.5;
+  const master=audioCtx.createGain();master.gain.value=.7; /* 生日歌为主音量 */
   const delay=audioCtx.createDelay(1);delay.delayTime.value=.27;
   const fb=audioCtx.createGain();fb.gain.value=.28;
   const wet=audioCtx.createGain();wet.gain.value=.22;
