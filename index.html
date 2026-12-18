@@ -76,6 +76,11 @@ button:active{transform:scale(.96)}
 #micBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .07s linear}
 .scroll-cue{margin-top:20px;cursor:pointer;color:#8f9bd6;font-size:12px;letter-spacing:.22em;text-indent:.22em;animation:cue 2.2s ease-in-out infinite;font-family:-apple-system,"PingFang SC",sans-serif}
 @keyframes cue{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(4px)}}
+/* 买家首屏填满一屏：蛋糕区撑开剩余高度，按钮与滑动提示贴住底栏上方 */
+body:not(.share-mode) .page-hero{justify-content:flex-start;padding-top:calc(38px + env(safe-area-inset-top));padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body:not(.share-mode) .cake-area{flex:1 1 auto;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;margin-top:8px}
+body:not(.share-mode) #cakeSvg{width:min(356px,88vw)}
+body:not(.share-mode) .scroll-cue{margin-top:16px}
 /* 定制面板 */
 .panel{width:100%;background:rgba(255,251,244,.97);color:var(--ink);border-radius:26px;padding:20px 18px 22px;text-align:left;margin-top:0;
 box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;scroll-margin-top:16px}
@@ -129,7 +134,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
 .card .frm{text-align:right;font-size:13px;color:var(--sub);margin:12px 2px 18px}
 .card .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .card .ghost{color:var(--ink);border-color:var(--line);background:#fff}
-@media(max-height:760px){.page-hero{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(84px + env(safe-area-inset-bottom))}#cakeSvg{width:min(272px,78vw)}h1{font-size:25px;margin-top:10px}.msg{font-size:13.5px}.btns{margin-top:10px}.mini-row{margin-top:8px}.mini-row button{min-height:40px}.scroll-cue{margin-top:12px}}
+@media(max-height:760px){.page-hero{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(84px + env(safe-area-inset-bottom))}body:not(.share-mode) .page-hero{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(82px + env(safe-area-inset-bottom))}#cakeSvg,body:not(.share-mode) #cakeSvg{width:min(272px,78vw)}h1{font-size:25px;margin-top:10px}.msg{font-size:13.5px}.btns{margin-top:10px}.mini-row{margin-top:8px}.mini-row button{min-height:40px}.scroll-cue{margin-top:12px}}
 @media(max-width:380px){.wrap{padding-left:18px;padding-right:18px}.moon{width:30px;height:30px;right:16px}h1{font-size:26px}.msg{font-size:14.5px}.btns{gap:8px}button{font-size:14px}.mini-row button{font-size:11.5px}.grid3{gap:6px}.chip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.glow,.flame-group,.flame-halo,.scroll-cue{animation:none}}
 </style>
