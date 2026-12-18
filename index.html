@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>电子生日蛋糕</title>
+<meta name="description" content="扫码打开的电子生日蛋糕，点屏幕放烟花，文案可自定义。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#0b1026;color:#fff;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:28px 20px 40px;text-align:center;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.to{font-size:15px;letter-spacing:.35em;color:#ffd9a0;margin-top:6px}
+h1{font-size:42px;margin:10px 0 6px;line-height:1.15;text-shadow:0 4px 30px rgba(255,150,80,.45)}
+.msg{font-size:17px;line-height:1.8;color:#ffeedd;max-width:340px;margin:8px auto 0;white-space:pre-wrap;word-break:break-word}
+.from{margin-top:10px;color:#ffb6c9;font-size:14px}
+.cake-area{margin:26px auto 6px;cursor:pointer;user-select:none}
+.cake{width:260px;height:230px;margin:0 auto;position:relative}
+.flame{position:absolute;left:50%;top:8px;width:22px;height:38px;margin-left:-11px;background:radial-gradient(ellipse at 50% 75%,#fff7ae 0,#ffd23f 35%,#ff8c42 70%,rgba(255,80,0,0) 100%);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform-origin:50% 100%;animation:flick .18s infinite alternate ease-in-out;filter:drop-shadow(0 0 18px #ffb347)}
+.flame.off{opacity:0;transform:scale(.2);transition:.4s}
+@keyframes flick{from{transform:rotate(-3deg) scaleY(.94)}to{transform:rotate(3deg) scaleY(1.08)}}
+.candle{position:absolute;left:50%;top:44px;width:14px;height:56px;margin-left:-7px;background:repeating-linear-gradient(45deg,#fff 0 6px,#ff7aa2 6px 12px);border-radius:4px}
+.layer{position:absolute;left:50%;transform:translateX(-50%);border-radius:16px;box-shadow:inset 0 -14px 0 rgba(0,0,0,.12),0 10px 24px rgba(0,0,0,.35)}
+.l1{top:96px;width:170px;height:52px;background:linear-gradient(#fff1f5,#ffc2d4)}
+.l2{top:142px;width:220px;height:56px;background:linear-gradient(#ffe8c9,#ffb26b)}
+.l3{top:192px;width:260px;height:38px;background:linear-gradient(#d9c7ff,#9b7ede)}
+.icing{position:absolute;left:50%;transform:translateX(-50%);height:18px;border-radius:12px;background:#fff;opacity:.95}
+.i1{top:92px;width:178px}.i2{top:138px;width:228px}
+.berry{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9db1,#d90429);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.plate{width:290px;height:18px;margin:2px auto 0;background:linear-gradient(#e8ecff,#9aa7d9);border-radius:50%}
+.hint{color:#cdd6ff;font-size:13px;margin-top:14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+button{border:0;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer}
+.primary{background:linear-gradient(135deg,#ff7aa2,#ffb26b);color:#fff;box-shadow:0 8px 24px rgba(255,122,162,.4)}
+.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.panel{width:100%;background:rgba(255,255,255,.96);color:#333;border-radius:22px;padding:20px;text-align:left;margin-top:22px;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.panel h2{margin:0 0 4px;font-size:19px}.panel p{margin:0 0 14px;color:#888;font-size:13px;line-height:1.6}
+label{display:block;font-size:13px;color:#666;margin:12px 0 6px}
+input,textarea{width:100%;border:1.5px solid #eee;border-radius:12px;padding:12px;font-size:15px;font-family:inherit;outline:none;background:#fffdf8}
+input:focus,textarea:focus{border-color:#ff7aa2}
+textarea{min-height:76px;resize:vertical}
+.panel .primary{width:100%;margin-top:16px}
+#result{display:none;margin-top:16px;text-align:center}
+#linkOut{word-break:break-all;background:#fff7ed;border:1px dashed #ffb26b;border-radius:12px;padding:12px;font-size:13px;color:#8a5a00;text-align:left}
+#qr{width:200px;height:200px;margin:14px auto 6px;display:block;background:#fff;border-radius:12px}
+.small{font-size:12px;color:#999;line-height:1.7}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:rgba(0,0,0,.82);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:9;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:380px){h1{font-size:36px}.cake{transform:scale(.92)}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+  <div class="to" id="toText">HAPPY BIRTHDAY</div>
+  <h1 id="title">生日快乐</h1>
+  <div class="msg" id="msgText">愿你新的一岁，平安喜乐，万事顺意。</div>
+  <div class="from" id="fromText"></div>
+
+  <div class="cake-area" id="cakeArea" title="点蜡烛许愿">
+    <div class="cake">
+      <div class="flame" id="flame"></div><div class="candle"></div>
+      <div class="icing i1"></div><div class="layer l1"></div>
+      <div class="icing i2"></div><div class="layer l2"></div>
+      <div class="layer l3"></div>
+      <span class="berry" style="left:78px;top:84px"></span>
+      <span class="berry" style="left:122px;top:80px"></span>
+      <span class="berry" style="left:166px;top:84px"></span>
+    </div>
+    <div class="plate"></div>
+  </div>
+  <div class="hint" id="hint">点屏幕放烟花 · 点蜡烛许愿</div>
+
+  <div class="btns">
+    <button class="primary" id="boomBtn">✦ 放烟花</button>
+    <button class="ghost" id="musicBtn">♪ 生日歌</button>
+    <button class="ghost" id="editBtn">✎ 我也要做一个</button>
+  </div>
+
+  <section class="panel hidden" id="panel">
+    <h2>做你的电子生日蛋糕</h2>
+    <p>填好文案生成专属链接和二维码，发给朋友扫码打开，就是上面这个效果。</p>
+    <label>送给谁</label>
+    <input id="inTo" maxlength="20" placeholder="例如：小明">
+    <label>生日祝福</label>
+    <textarea id="inMsg" maxlength="120" placeholder="愿你新的一岁，平安喜乐，万事顺意。"></textarea>
+    <label>落款</label>
+    <input id="inFrom" maxlength="20" placeholder="例如：你的朋友">
+    <button class="primary" id="genBtn">生成链接和二维码</button>
+    <div id="result">
+      <div id="linkOut"></div>
+      <img id="qr" alt="二维码">
+      <div class="small">长按保存二维码，或复制链接转发好友</div>
+      <div class="btns">
+        <button class="primary" id="copyBtn">复制链接</button>
+        <button class="ghost" id="previewBtn" style="color:#333;border-color:#ddd">预览效果</button>
+      </div>
+    </div>
+  </section>
+  <div class="small" style="margin-top:26px;color:#8f9bd6">电子生日蛋糕 · 扫码打开 · 文案可自定义</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const to=params.get('to')||'', msg=params.get('msg')||'', from=params.get('from')||'';
+if(to){$('toText').textContent='TO '+to; $('title').textContent=to+'，生日快乐';}
+if(msg)$('msgText').textContent=msg;
+if(from)$('fromText').textContent='—— '+from;
+$('inTo').value=to; $('inMsg').value=msg; $('inFrom').value=from;
+if(params.get('edit')==='1'||!to&&!msg)$('panel').classList.remove('hidden');
+
+/* 烟花 */
+const cv=$('sky'),ctx=cv.getContext('2d');let W,H,parts=[],rockets=[];
+function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
+resize();addEventListener('resize',resize);
+const colors=['#ff7aa2','#ffd23f','#7bf1a8','#6ecbff','#c39bff','#ff9f68','#ffffff'];
+function launch(x){rockets.push({x:x??Math.random()*W,y:H,vy:-(9+Math.random()*4)*devicePixelRatio,vx:(Math.random()-.5)*2*devicePixelRatio,hue:colors[Math.floor(Math.random()*colors.length)],target:H*(.18+Math.random()*.35)})}
+function explode(r){for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,s=(1+Math.random()*5.2)*devicePixelRatio;parts.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:.008+Math.random()*.012,c:Math.random()<.75?r.hue:colors[Math.floor(Math.random()*colors.length)],r:(1.4+Math.random()*1.8)*devicePixelRatio})}}
+function tick(){ctx.fillStyle='rgba(11,16,38,.18)';ctx.fillRect(0,0,W,H);
+ rockets=rockets.filter(r=>{r.x+=r.vx;r.y+=r.vy;r.vy+=.12*devicePixelRatio;ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(r.x,r.y,2.2*devicePixelRatio,0,7);ctx.fill();if(r.y<=r.target||r.vy>=-1){explode(r);return false}return true});
+ parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.045*devicePixelRatio;p.vx*=.985;p.life-=p.decay;ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1;return p.life>0});
+ requestAnimationFrame(tick)}
+tick();
+function volley(n=5){for(let i=0;i<n;i++)setTimeout(()=>launch(),i*220)}
+setTimeout(()=>volley(6),400);setInterval(()=>{if(Math.random()<.6)launch()},2600);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.panel,button,input,textarea'))return;launch(e.clientX*devicePixelRatio)});
+$('boomBtn').onclick=()=>volley(8);
+
+/* 蜡烛 */
+let lit=true;
+$('cakeArea').onclick=e=>{e.stopPropagation();lit=!lit;$('flame').classList.toggle('off',!lit);
+ $('hint').textContent=lit?'点屏幕放烟花 · 点蜡烛许愿':'愿望已许下，愿它成真 ✨';if(!lit)volley(5);else launch();};
+
+/* 生日歌 WebAudio */
+let audioCtx=null,playing=false;
+$('musicBtn').onclick=async()=>{
+ if(playing)return;playing=true;$('musicBtn').textContent='♪ 播放中…';
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ const notes=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]];
+ let t=audioCtx.currentTime+.05;const beat=.42;
+ for(const[f,d]of notes){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d*beat);
+  o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+d*beat);t+=d*beat}
+ setTimeout(()=>{playing=false;$('musicBtn').textContent='♪ 生日歌'},(t-audioCtx.currentTime)*1000);
+};
+
+/* 自定义生成链接 */
+let genLink='';
+$('editBtn').onclick=()=>{$('panel').classList.toggle('hidden');$('panel').scrollIntoView({behavior:'smooth'})};
+$('genBtn').onclick=()=>{
+ const q=new URLSearchParams();
+ if($('inTo').value.trim())q.set('to',$('inTo').value.trim());
+ if($('inMsg').value.trim())q.set('msg',$('inMsg').value.trim());
+ if($('inFrom').value.trim())q.set('from',$('inFrom').value.trim());
+ genLink=location.origin+location.pathname+(q.toString()?'?'+q.toString():'');
+ $('linkOut').textContent=genLink;
+ $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=10&data='+encodeURIComponent(genLink);
+ $('result').style.display='block';volley(3);toast('链接和二维码生成好了');
+};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(genLink);toast('链接已复制')}catch(e){toast('复制失败，长按链接手动复制')}};
+$('previewBtn').onclick=()=>{if(genLink)location.href=genLink};
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+</script>
+</body>
+</html>
