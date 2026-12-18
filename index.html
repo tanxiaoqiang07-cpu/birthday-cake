@@ -928,12 +928,31 @@ function buildUrl(){
  return base+"?"+q.toString();
 }
 function generateShare(scroll){
+ /* 每次点击都从当前编辑状态重新生成，确保接力定制后得到全新的链接 */
  shareUrl=buildUrl();
  $("linkOut").textContent=shareUrl;
  const qr=$("qr");
- qr.style.display="block";$("qrHint").textContent="长按保存二维码，或复制链接转发好友";
- qr.onerror=()=>{qr.style.display="none";$("qrHint").textContent="二维码加载失败，复制链接转发也可以";};
- qr.src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encodeURIComponent(shareUrl);
+ const hint=$("qrHint");
+ qr.style.display="block";
+ hint.textContent="正在生成专属二维码…";
+ /* 二维码服务失败时自动切换备用服务；不自动生成，只在用户点击生成按钮时执行 */
+ const encoded=encodeURIComponent(shareUrl);
+ const qrSources=[
+  "https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encoded,
+  "https://quickchart.io/qr?size=440&margin=2&text="+encoded
+ ];
+ let sourceIndex=0;
+ qr.onerror=()=>{
+  sourceIndex++;
+  if(sourceIndex<qrSources.length){
+   qr.src=qrSources[sourceIndex];
+  }else{
+   qr.style.display="none";
+   hint.textContent="二维码服务暂时无法连接，请复制上方专属链接转发。";
+  }
+ };
+ qr.onload=()=>{hint.textContent="长按保存二维码，或复制链接转发好友";};
+ qr.src=qrSources[sourceIndex];
  $("result").style.display="block";
  if(scroll)$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
