@@ -11,6 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f5d9a8;--rose:#ffb7c9;--accent:#ff7aa2;--accent2:#ffb26b;--ink:#3d2b26;--sub:#8b6f63;--line:rgba(168,120,100,.18)}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
 html,body{margin:0;padding:0;min-height:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;touch-action:auto;-webkit-overflow-scrolling:touch;
 font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;
 background:radial-gradient(120% 60% at 50% -6%,#2a3568 0%,#171e42 34%,#0b1026 62%,#060918 100%);background-attachment:fixed}
@@ -21,12 +22,20 @@ background:radial-gradient(circle at 38% 36%,#fffbe9,#f3e3b3 55%,#d9c28a);box-sh
 #dim{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s;
 background:radial-gradient(circle at 50% 46%,rgba(255,190,100,.10) 0%,rgba(4,5,18,.78) 58%,rgba(2,3,12,.92) 100%)}
 body.lights-off #dim{opacity:1}
-.wrap{position:relative;z-index:3;max-width:520px;margin:0 auto;padding:calc(52px + env(safe-area-inset-top)) 22px calc(104px + env(safe-area-inset-bottom));text-align:center}
+.wrap{position:relative;z-index:3;max-width:520px;margin:0 auto;padding:0 22px;text-align:center}
+.page-hero{min-height:100vh;min-height:100dvh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(30px + env(safe-area-inset-top)) 0 calc(92px + env(safe-area-inset-bottom));scroll-snap-align:start;scroll-snap-stop:always}
+.page-customize{min-height:100vh;min-height:100dvh;min-height:100svh;padding:calc(26px + env(safe-area-inset-top)) 0 calc(36px + env(safe-area-inset-bottom));scroll-snap-align:start}
 .sticky-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;
 width:min(484px,calc(100vw - 24px));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border-radius:999px;
 background:rgba(10,13,34,.72);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px);box-shadow:0 16px 42px rgba(0,0,0,.5);
 font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;transition:transform .35s ease,opacity .35s ease}
 .sticky-bar.hidden{display:none}
+/* 分享页纯展示：无定制页、无底栏、无改款按钮 */
+body.share-mode .page-customize,body.share-mode .sticky-bar,body.share-mode .scroll-cue,body.share-mode #randomBtn,body.share-mode #saveBtn{display:none!important}
+body.share-mode .page-hero{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+body.share-mode .mini-row{grid-template-columns:repeat(3,1fr)}
+body.share-mode #cakeSvg{width:min(368px,92vw)}
+body.share-mode .btns{margin-top:20px}
 .sticky-bar button{min-height:46px;font-size:14px}
 .eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:var(--gold);opacity:.85}
 .eyebrow .to-label{letter-spacing:.34em;text-indent:.34em;font-weight:600}
@@ -65,10 +74,10 @@ button:active{transform:scale(.96)}
 #micWrap .lab{display:flex;justify-content:space-between;font-size:12px;color:#c9d2f5;margin-bottom:6px}
 #micTrack{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 #micBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .07s linear}
-.scroll-cue{margin-top:22px;color:#8f9bd6;font-size:12px;letter-spacing:.22em;text-indent:.22em;animation:cue 2.2s ease-in-out infinite;font-family:-apple-system,"PingFang SC",sans-serif}
+.scroll-cue{margin-top:20px;cursor:pointer;color:#8f9bd6;font-size:12px;letter-spacing:.22em;text-indent:.22em;animation:cue 2.2s ease-in-out infinite;font-family:-apple-system,"PingFang SC",sans-serif}
 @keyframes cue{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(4px)}}
 /* 定制面板 */
-.panel{width:100%;background:rgba(255,251,244,.97);color:var(--ink);border-radius:26px;padding:20px 18px 22px;text-align:left;margin-top:26px;
+.panel{width:100%;background:rgba(255,251,244,.97);color:var(--ink);border-radius:26px;padding:20px 18px 22px;text-align:left;margin-top:0;
 box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;scroll-margin-top:16px}
 .panel h2{margin:0 0 4px;font-size:19px}
 .panel .sub{margin:0 0 14px;color:var(--sub);font-size:13px;line-height:1.65}
@@ -120,18 +129,20 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
 .card .frm{text-align:right;font-size:13px;color:var(--sub);margin:12px 2px 18px}
 .card .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .card .ghost{color:var(--ink);border-color:var(--line);background:#fff}
+@media(max-height:760px){.page-hero{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(84px + env(safe-area-inset-bottom))}#cakeSvg{width:min(272px,78vw)}h1{font-size:25px;margin-top:10px}.msg{font-size:13.5px}.btns{margin-top:10px}.mini-row{margin-top:8px}.mini-row button{min-height:40px}.scroll-cue{margin-top:12px}}
 @media(max-width:380px){.wrap{padding-left:18px;padding-right:18px}.moon{width:30px;height:30px;right:16px}h1{font-size:26px}.msg{font-size:14.5px}.btns{gap:8px}button{font-size:14px}.mini-row button{font-size:11.5px}.grid3{gap:6px}.chip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.glow,.flame-group,.flame-halo,.scroll-cue{animation:none}}
-body.recipient-mode #panel,body.recipient-mode #customizeCue,body.recipient-mode #stickyBar,body.recipient-mode #randomBtn{display:none!important}
 </style>
 </head>
 <body>
+<script>try{var _q=new URLSearchParams(location.search);if(["s","to","msg","from","l","fl","fr","dr","pr","t","cm","cc","cn","cs"].some(function(k){return _q.has(k)}))document.body.classList.add("share-mode");}catch(e){}</script>
 <div class="moon"></div>
 <canvas id="sky"></canvas>
 <div class="vignette"></div>
 <div id="dim"></div>
 
 <div class="wrap">
+ <section class="page-hero" id="heroPage">
   <div class="eyebrow" id="toText">HAPPY BIRTHDAY</div>
   <h1 id="title">生日快乐</h1>
   <div class="divider"></div>
@@ -173,11 +184,13 @@ body.recipient-mode #panel,body.recipient-mode #customizeCue,body.recipient-mode
     <button class="ghost" id="saveBtn">保存</button>
   </div>
 
-  <div class="scroll-cue" id="customizeCue">向下滑动 · 定制你的蛋糕 ↓</div>
+  <div class="scroll-cue" id="scrollCue" role="button" aria-label="进入定制页">向下滑动 · 定制你的蛋糕 ↓</div>
+ </section>
 
+ <section class="page-customize" id="customizePage">
   <section class="panel" id="panel">
     <h2>定制你的电子生日蛋糕</h2>
-    <p class="sub" id="panelSub">层数、口味、装饰、蜡烛和祝福都能改，上面实时预览。改好生成专属链接和二维码，发给朋友扫码打开，就是你定制的这一款。</p>
+    <p class="sub" id="panelSub">层数、口味、装饰、蜡烛和祝福都能改，改好后滑回上一页看效果，再生成专属链接和二维码，发给朋友扫码打开，就是你定制的这一款，朋友只能观看、不能改款。</p>
     <div class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="base">🎂 胚体</button>
       <button class="tab-btn" data-tab="toppings">🍓 装饰</button>
@@ -243,7 +256,8 @@ body.recipient-mode #panel,body.recipient-mode #customizeCue,body.recipient-mode
     </div>
   </section>
 
-  <div class="foot" id="foot">电子生日蛋糕 · 扫码打开 · 蛋糕与文案可自定义</div>
+  <div class="foot">电子生日蛋糕 · 扫码打开 · 蛋糕与文案可自定义</div>
+ </section>
 </div>
 
 <div class="sticky-bar" id="stickyBar">
@@ -299,7 +313,9 @@ const CSTYLES=[
 
 /* ---------- 状态：链接参数优先，其次本地保存 ---------- */
 const params=new URLSearchParams(location.search);
-const hasParams=[...params.keys()].length>0;
+const SHARE_KEYS=["s","to","msg","from","l","fl","fr","dr","pr","t","cm","cc","cn","cs"];
+const isShare=SHARE_KEYS.some(k=>params.has(k)); /* 带定制参数=朋友分享页纯展示；无参数=买家入口可定制（?v=缓存参数不算） */
+const hasParams=isShare;
 const state={layers:3,flavor:"strawberry",frosting:"cream",drip:true,pearls:true,
  toppings:["strawberries","sprinkles","rosettes"],cmode:"classic",ccount:5,cnumber:"18",cstyle:"striped",
  to:"",msg:"",from:"",lightsOff:false,lit:[],smoke:[]};
@@ -914,6 +930,7 @@ function syncPanel(){
 let shareUrl="";
 function buildUrl(){
  const q=new URLSearchParams();
+ q.set("s","1");
  if(state.to)q.set("to",state.to);
  if(state.msg)q.set("msg",state.msg);
  if(state.from)q.set("from",state.from);
@@ -929,39 +946,21 @@ function buildUrl(){
  return base+"?"+q.toString();
 }
 function generateShare(scroll){
- /* 每次点击都从当前编辑状态重新生成，确保接力定制后得到全新的链接 */
+ if(isShare)return;
  shareUrl=buildUrl();
  $("linkOut").textContent=shareUrl;
  const qr=$("qr");
- const hint=$("qrHint");
- qr.style.display="block";
- hint.textContent="正在生成专属二维码…";
- /* 二维码服务失败时自动切换备用服务；不自动生成，只在用户点击生成按钮时执行 */
- const encoded=encodeURIComponent(shareUrl);
- const qrSources=[
-  "https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encoded,
-  "https://quickchart.io/qr?size=440&margin=2&text="+encoded
- ];
- let sourceIndex=0;
- qr.onerror=()=>{
-  sourceIndex++;
-  if(sourceIndex<qrSources.length){
-   qr.src=qrSources[sourceIndex];
-  }else{
-   qr.style.display="none";
-   hint.textContent="二维码服务暂时无法连接，请复制上方专属链接转发。";
-  }
- };
- qr.onload=()=>{hint.textContent="长按保存二维码，或复制链接转发好友";};
- qr.src=qrSources[sourceIndex];
+ qr.style.display="block";$("qrHint").textContent="长按保存二维码，或复制链接转发好友";
+ qr.onerror=()=>{qr.style.display="none";$("qrHint").textContent="二维码加载失败，复制链接转发也可以";};
+ qr.src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encodeURIComponent(shareUrl);
  $("result").style.display="block";
  if(scroll)$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-if(!hasParams)$("genBtn").addEventListener("click",()=>{generateShare(true);toast("专属链接和二维码生成好了");});
-if(!hasParams)$("goCustomizeBtn").addEventListener("click",()=>{
- $("panel").scrollIntoView({behavior:"smooth",block:"start"});
+$("genBtn").addEventListener("click",()=>{generateShare(true);toast("专属链接和二维码生成好了");});
+$("goCustomizeBtn").addEventListener("click",()=>{
+ $("customizePage").scrollIntoView({behavior:"smooth",block:"start"});
 });
-if(!hasParams)$("goGenBtn").addEventListener("click",()=>{generateShare(true);toast("你的专属链接生成好了");});
+$("goGenBtn").addEventListener("click",()=>{generateShare(true);toast("你的专属链接生成好了");});
 /* 已生成后继续改，链接和二维码跟着更新，不用再点一次生成 */
 let refreshTimer=null;
 function refreshShareIfShown(){
@@ -969,13 +968,13 @@ function refreshShareIfShown(){
  clearTimeout(refreshTimer);
  refreshTimer=setTimeout(()=>generateShare(false),450);
 }
-if(!hasParams)$("panel").addEventListener("input",refreshShareIfShown);
-if(!hasParams)$("panel").addEventListener("click",e=>{
+$("panel").addEventListener("input",refreshShareIfShown);
+$("panel").addEventListener("click",e=>{
  if(e.target.closest("#genBtn,#copyBtn,#previewBtn"))return;
  refreshShareIfShown();
 });
-if(!hasParams)$("randomBtn").addEventListener("click",refreshShareIfShown);
-if(!hasParams)$("copyBtn").addEventListener("click",async()=>{
+$("randomBtn").addEventListener("click",refreshShareIfShown);
+$("copyBtn").addEventListener("click",async()=>{
  if(!shareUrl)shareUrl=buildUrl();
  try{await navigator.clipboard.writeText(shareUrl);toast("链接已复制");}
  catch(e){
@@ -986,30 +985,23 @@ if(!hasParams)$("copyBtn").addEventListener("click",async()=>{
   ta.remove();
  }
 });
-if(!hasParams)$("previewBtn").addEventListener("click",()=>{
+$("previewBtn").addEventListener("click",()=>{
  const u=shareUrl||buildUrl();
  if(!window.open(u,"_blank"))location.href=u;
 });
 
 /* ---------- 初始化 ---------- */
-if(hasParams){
- document.body.classList.add("recipient-mode");
- $("panel").hidden=true;
- $("customizeCue").hidden=true;
- $("stickyBar").hidden=true;
- $("randomBtn").hidden=true;
- $("panelSub").textContent="这是朋友专门为你准备的生日蛋糕。尽情欣赏、放烟花、吹蜡烛吧！";
- $("foot") && ($("foot").textContent="电子生日蛋糕 · 祝你生日快乐");
-}
+if(isShare)document.body.classList.add("share-mode");
 syncLit(true);
 syncPanel();
 renderText();
 renderCake();
 </script>
 <script>
-(function(){var bar=document.getElementById("stickyBar"),panel=document.getElementById("panel");
+$("scrollCue").addEventListener("click",function(){$("customizePage").scrollIntoView({behavior:"smooth",block:"start"});});
+(function(){var bar=document.getElementById("stickyBar"),panel=document.getElementById("customizePage");
 if(!bar||!panel||!("IntersectionObserver" in window))return;
-new IntersectionObserver(function(es){es.forEach(function(e){bar.classList.toggle("hidden",e.isIntersecting);});},{threshold:0}).observe(panel);})();
+new IntersectionObserver(function(es){es.forEach(function(e){bar.classList.toggle("hidden",e.isIntersecting);});},{threshold:0.12}).observe(panel);})();
 </script>
 </body>
 </html>
