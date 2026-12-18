@@ -7,7 +7,7 @@
 <meta property="og:title" content="电子生日蛋糕">
 <meta property="og:description" content="扫码打开，烟花夜空下吹蜡烛许愿，蛋糕和文案都可自定义。">
 <title>电子生日蛋糕</title>
-<meta name="description" content="扫码打开的电子生日蛋糕：放烟花、吹蜡烛、点击播放生日歌，蛋糕层数口味装饰和祝福文案都可自定义。">
+<meta name="description" content="扫码打开的电子生日蛋糕：放烟花、吹蜡烛、生日歌自动播放，蛋糕层数口味装饰和祝福文案都可自定义。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f5d9a8;--rose:#ffb7c9;--accent:#ff7aa2;--accent2:#ffb26b;--ink:#3d2b26;--sub:#8b6f63;--line:rgba(168,120,100,.18)}
@@ -16,35 +16,34 @@ font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;
 background:radial-gradient(120% 60% at 50% -6%,#2a3568 0%,#171e42 34%,#0b1026 62%,#060918 100%);background-attachment:fixed}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(90% 65% at 50% 40%,transparent 55%,rgba(3,5,16,.55) 100%)}
-.moon{position:fixed;top:30px;right:26px;width:50px;height:50px;border-radius:50%;z-index:0;pointer-events:none;
-background:radial-gradient(circle at 38% 36%,#fffbe9,#f3e3b3 55%,#d9c28a);box-shadow:0 0 34px 10px rgba(250,230,170,.35),0 0 90px 30px rgba(250,230,170,.14)}
+.moon{position:fixed;top:calc(14px + env(safe-area-inset-top));right:18px;width:34px;height:34px;border-radius:50%;z-index:0;pointer-events:none;opacity:.92;
+background:radial-gradient(circle at 38% 36%,#fffbe9,#f3e3b3 55%,#d9c28a);box-shadow:0 0 22px 6px rgba(250,230,170,.28),0 0 60px 18px rgba(250,230,170,.10)}
 #dim{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s;
 background:radial-gradient(circle at 50% 46%,rgba(255,190,100,.10) 0%,rgba(4,5,18,.78) 58%,rgba(2,3,12,.92) 100%)}
 body.lights-off #dim{opacity:1}
-.wrap{position:relative;z-index:3;max-width:520px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(118px + env(safe-area-inset-bottom));text-align:center}
+.wrap{position:relative;z-index:3;max-width:520px;margin:0 auto;padding:calc(52px + env(safe-area-inset-top)) 22px calc(104px + env(safe-area-inset-bottom));text-align:center}
 .sticky-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;
 width:min(484px,calc(100vw - 24px));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border-radius:999px;
 background:rgba(10,13,34,.72);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px);box-shadow:0 16px 42px rgba(0,0,0,.5);
-font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;transition:transform .35s ease,opacity .35s ease}
+.sticky-bar.hidden{display:none}
 .sticky-bar button{min-height:46px;font-size:14px}
-.eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11.5px;color:var(--gold);opacity:.92}
+.eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:var(--gold);opacity:.85}
 .eyebrow .to-label{letter-spacing:.34em;text-indent:.34em;font-weight:600}
 .eyebrow .to-name{letter-spacing:.2em;text-indent:.2em}
 .eyebrow::before,.eyebrow::after{content:"";width:26px;flex:none;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .eyebrow::after{background:linear-gradient(90deg,var(--gold),transparent)}
-h1{font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC","Microsoft YaHei",serif;font-size:clamp(30px,8.6vw,40px);font-weight:600;margin:12px 0 2px;padding:0 4px;line-height:1.34;letter-spacing:.015em;word-break:break-word;
-background:linear-gradient(180deg,#fff 20%,#ffe3c2 58%,#f2b880);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-filter:drop-shadow(0 6px 26px rgba(255,160,90,.35))}
-.divider{width:96px;height:12px;margin:4px auto 0;position:relative}
+h1{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:clamp(27px,7.6vw,34px);font-weight:700;margin:14px auto 0;padding:0;max-width:310px;line-height:1.35;letter-spacing:.05em;word-break:break-word;color:#fff6e6;text-shadow:0 4px 30px rgba(255,170,100,.35)}
+.divider{width:72px;height:12px;margin:8px auto 0;position:relative;opacity:.8}
 .divider::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:linear-gradient(90deg,transparent,rgba(245,217,168,.8),transparent)}
 .divider::after{content:"◆";position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:9px;color:var(--gold)}
-.msg{font-size:15px;line-height:1.78;color:#f7e8d5;max-width:330px;margin:9px auto 0;white-space:pre-wrap;word-break:break-word;text-shadow:0 2px 14px rgba(0,0,0,.5)}
-.from{margin-top:7px;color:var(--rose);font-size:12.5px;letter-spacing:.16em;text-indent:.16em;min-height:18px;opacity:.92}
-.cake-area{margin:2px auto 0;position:relative;user-select:none;-webkit-user-select:none}
+.msg{font-size:14px;line-height:1.75;color:#e9dcc8;max-width:300px;margin:6px auto 0;white-space:pre-wrap;word-break:break-word;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.from{margin-top:6px;color:var(--rose);font-size:12px;letter-spacing:.16em;text-indent:.16em;min-height:18px;opacity:.92}
+.cake-area{margin:6px auto 0;position:relative;user-select:none;-webkit-user-select:none}
 .glow{position:absolute;left:50%;top:44%;width:min(360px,92vw);height:min(360px,92vw);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
 background:radial-gradient(circle,rgba(255,176,102,.34),rgba(255,122,162,.14) 42%,transparent 68%);animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}}
-#cakeSvg{width:min(372px,88vw);height:auto;display:block;margin:0 auto;position:relative;overflow:visible;filter:drop-shadow(0 22px 34px rgba(0,0,0,.45))}
+#cakeSvg{width:min(328px,84vw);height:auto;display:block;margin:0 auto;position:relative;overflow:visible;filter:drop-shadow(0 22px 34px rgba(0,0,0,.45))}
 .flame-group{transform-box:fill-box;transform-origin:center bottom;animation:flick 1.05s ease-in-out infinite}
 @keyframes flick{0%,100%{transform:scale(1) skewX(0)}25%{transform:scale(1.05,.95) skewX(-2.4deg)}55%{transform:scale(.96,1.07) skewX(2.6deg)}78%{transform:scale(1.03,.98) skewX(-1.4deg)}}
 .flame-halo{transform-box:fill-box;transform-origin:center;animation:halo 1.8s ease-in-out infinite}
@@ -52,25 +51,25 @@ background:radial-gradient(circle,rgba(255,176,102,.34),rgba(255,122,162,.14) 42
 .smoke-puff{transform-box:fill-box;transform-origin:center;animation:smokeUp 1.6s ease-out forwards}
 @keyframes smokeUp{0%{transform:translateY(0) scale(.6);opacity:.75}100%{transform:translateY(-42px) translateX(-4px) scale(1.9);opacity:0}}
 .candle-hit{cursor:pointer}
-.hint{color:#aeb9e8;font-size:12px;letter-spacing:.04em;margin-top:2px;line-height:1.7}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;width:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-button{border:0;border-radius:999px;padding:11px 8px;min-height:48px;font-size:14.5px;white-space:nowrap;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .15s;touch-action:manipulation}
+.hint{color:#97a3d4;font-size:11.5px;letter-spacing:.05em;margin-top:0;line-height:1.7}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;width:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button{border:0;border-radius:999px;padding:12px 8px;min-height:52px;font-size:15px;white-space:nowrap;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .15s;touch-action:manipulation}
 button:active{transform:scale(.96)}
 .primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 10px 28px rgba(255,122,162,.42),inset 0 1px 0 rgba(255,255,255,.5)}
 .ghost{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px)}
 .ghost.on{background:rgba(255,183,201,.28);border-color:var(--rose)}
-.mini-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px;font-family:-apple-system,"PingFang SC",sans-serif}
-.mini-row button{min-height:40px;font-size:12px;padding:8px 2px;font-weight:500;background:rgba(255,255,255,.06)}
+.mini-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;font-family:-apple-system,"PingFang SC",sans-serif}
+.mini-row button{min-height:44px;font-size:12.5px;padding:8px 2px;font-weight:500;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16)}
 #micWrap{display:none;margin:14px auto 0;max-width:340px;font-family:-apple-system,"PingFang SC",sans-serif}
 #micWrap.show{display:block}
 #micWrap .lab{display:flex;justify-content:space-between;font-size:12px;color:#c9d2f5;margin-bottom:6px}
 #micTrack{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 #micBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .07s linear}
-.scroll-cue{margin-top:16px;color:#8f9bd6;font-size:12px;letter-spacing:.22em;text-indent:.22em;animation:cue 2.2s ease-in-out infinite;font-family:-apple-system,"PingFang SC",sans-serif}
+.scroll-cue{margin-top:22px;color:#8f9bd6;font-size:12px;letter-spacing:.22em;text-indent:.22em;animation:cue 2.2s ease-in-out infinite;font-family:-apple-system,"PingFang SC",sans-serif}
 @keyframes cue{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(4px)}}
 /* 定制面板 */
-.panel{width:100%;background:rgba(255,251,244,.97);color:var(--ink);border-radius:26px;padding:20px 18px 22px;text-align:left;margin-top:18px;
-box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.panel{width:100%;background:rgba(255,251,244,.97);color:var(--ink);border-radius:26px;padding:20px 18px 22px;text-align:left;margin-top:26px;
+box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;scroll-margin-top:16px}
 .panel h2{margin:0 0 4px;font-size:19px}
 .panel .sub{margin:0 0 14px;color:var(--sub);font-size:13px;line-height:1.65}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;border-radius:16px;background:rgba(120,80,60,.08)}
@@ -121,141 +120,8 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
 .card .frm{text-align:right;font-size:13px;color:var(--sub);margin:12px 2px 18px}
 .card .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .card .ghost{color:var(--ink);border-color:var(--line);background:#fff}
-@media(max-width:380px){.wrap{padding-left:16px;padding-right:16px}.moon{width:42px;height:42px;top:22px;right:18px}h1{font-size:29px}.msg{font-size:14.5px}.btns{gap:8px}button{font-size:14px}.mini-row button{font-size:11.5px}.grid3{gap:6px}.chip{font-size:13px}}
+@media(max-width:380px){.wrap{padding-left:18px;padding-right:18px}.moon{width:30px;height:30px;right:16px}h1{font-size:26px}.msg{font-size:14.5px}.btns{gap:8px}button{font-size:14px}.mini-row button{font-size:11.5px}.grid3{gap:6px}.chip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.glow,.flame-group,.flame-halo,.scroll-cue{animation:none}}
-
-/* ---------- V4 visual refinement ---------- */
-:root{
- --gold:#f5d9a8;--rose:#ffd0d8;--accent:#e88ba5;--accent2:#d9a96e;
- --ink:#49362f;--sub:#8f756b;--line:rgba(150,105,83,.18);
-}
-html,body{
- background:
-  radial-gradient(ellipse at 50% 5%,rgba(79,91,145,.42),transparent 42%),
-  radial-gradient(ellipse at 50% 78%,rgba(95,55,87,.20),transparent 48%),
-  linear-gradient(180deg,#11182f 0%,#0b1024 58%,#080d1d 100%);
-}
-.moon{
- top:42px;right:max(24px,calc((100vw - 560px)/2));
- width:56px;height:56px;
- box-shadow:0 0 38px 12px rgba(250,230,190,.30),0 0 110px 34px rgba(250,230,190,.12);
-}
-.wrap{
- max-width:560px;
- padding:calc(34px + env(safe-area-inset-top)) 22px calc(132px + env(safe-area-inset-bottom));
-}
-.eyebrow{
- gap:13px;color:#f7dfbd;font-size:11px;letter-spacing:.2em;
-}
-.eyebrow .to-label{letter-spacing:.38em}
-h1{
- margin:16px 0 4px;
- font-size:clamp(34px,9vw,46px);
- line-height:1.28;letter-spacing:.035em;
- filter:drop-shadow(0 7px 28px rgba(255,176,120,.28));
-}
-.divider{width:118px;margin:8px auto 3px}
-.msg{
- max-width:360px;margin:12px auto 0;
- font-size:15.5px;line-height:1.9;color:#f5e8d9;
-}
-.from{margin-top:9px;color:#f0b9c8}
-.cake-area{margin:12px auto 0}
-.glow{
- width:min(410px,96vw);height:min(410px,96vw);
- background:radial-gradient(circle,rgba(255,193,128,.32),rgba(236,145,171,.13) 43%,transparent 70%);
-}
-#cakeSvg{width:min(410px,91vw);filter:drop-shadow(0 26px 38px rgba(0,0,0,.48))}
-.hint{
- display:inline-block;margin:5px auto 0;padding:8px 14px;
- border:1px solid rgba(245,217,168,.17);border-radius:999px;
- color:#d7d8eb;background:rgba(255,255,255,.045);
- letter-spacing:.02em;
-}
-.btns{gap:11px;margin-top:16px}
-button{
- min-height:50px;letter-spacing:.015em;
- transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
-}
-button:hover{filter:brightness(1.07);transform:translateY(-1px)}
-button:active{transform:scale(.97)}
-.primary{
- background:linear-gradient(135deg,#e88da9 0%,#f0a68d 52%,#d9ad75 100%);
- box-shadow:0 12px 30px rgba(216,126,151,.30),inset 0 1px 0 rgba(255,255,255,.55);
-}
-.ghost{
- background:rgba(255,255,255,.075);
- border-color:rgba(255,255,255,.20);
-}
-.mini-row{gap:7px;margin-top:11px}
-.mini-row button{min-height:42px;border-radius:14px}
-.scroll-cue{
- margin-top:21px;color:#c4c6df;font-size:11px;letter-spacing:.24em;
-}
-.panel{
- margin-top:20px;padding:24px 20px 24px;border-radius:28px;
- background:linear-gradient(155deg,rgba(255,252,247,.99),rgba(250,241,230,.98));
- border:1px solid rgba(255,255,255,.65);
- box-shadow:0 28px 70px rgba(0,0,0,.38),0 2px 0 rgba(255,255,255,.45) inset;
-}
-.panel h2{font-size:20px;letter-spacing:.02em;color:#49362f}
-.panel .sub{font-size:13px;line-height:1.75;color:#927b70}
-.tabs{
- padding:5px;border:1px solid rgba(120,80,60,.07);
- background:rgba(120,80,60,.065);border-radius:17px;
-}
-.tab-btn{min-height:45px;border-radius:13px}
-.tab-btn.active{
- background:linear-gradient(135deg,#e88da9,#e7a18e);
- box-shadow:0 6px 16px rgba(213,125,147,.25);
-}
-.sec>label,.sec .lab{letter-spacing:.08em;color:#8d7165}
-.chip{
- border-radius:15px;background:rgba(255,255,255,.82);
- border-color:rgba(150,105,83,.16);
- transition:background .18s,border-color .18s,transform .18s;
-}
-.chip.sel{
- border-color:#e28ba3;background:rgba(232,141,169,.12);
- box-shadow:0 0 0 2px rgba(232,141,169,.12);
-}
-.switch-row{background:rgba(135,95,75,.055);border:1px solid rgba(150,105,83,.08)}
-input[type=text],textarea{
- border-color:rgba(150,105,83,.20);background:#fffefa;border-radius:14px;
-}
-input[type=text]:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,141,169,.12)}
-.panel .primary{min-height:52px}
-#linkOut{background:#fffaf3;border-color:#e8b58c;color:#805b45}
-#qr{box-shadow:0 8px 24px rgba(70,40,25,.10)}
-.sticky-bar{
- width:min(500px,calc(100vw - 24px));gap:9px;padding:8px;
- background:rgba(13,17,38,.82);border-color:rgba(245,217,168,.22);
- box-shadow:0 18px 46px rgba(0,0,0,.48);
-}
-.sticky-bar button{border-radius:999px;min-height:48px}
-.toast{background:rgba(18,21,43,.94);border:1px solid rgba(245,217,168,.18)}
-.card{
- border:1px solid rgba(255,255,255,.7);
- box-shadow:0 30px 80px rgba(0,0,0,.48);
-}
-@media(min-width:700px){
- .wrap{padding-top:48px}
- .cake-area{margin-top:15px}
- .panel{padding:28px 26px}
-}
-@media(max-width:420px){
- .wrap{padding-left:17px;padding-right:17px}
- .panel{padding:20px 15px 21px;border-radius:24px}
- .tabs{gap:4px}
- .tab-btn{font-size:12.5px}
- .hint{font-size:11.5px;padding:7px 11px}
- .mini-row{gap:5px}
- .mini-row button{font-size:11.5px}
-}
-@media(prefers-reduced-motion:reduce){
- button{transition:none}
-}
-
 </style>
 </head>
 <body>
@@ -288,7 +154,7 @@ input[type=text]:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,141,169,.12)
     </svg>
   </div>
 
-  <div class="hint">点夜空放烟花 · 点蜡烛逐根吹灭 · 点击页面播放生日歌</div>
+  <div class="hint">点夜空放烟花 · 点蜡烛逐根吹灭 · 生日歌自动播放</div>
 
   <div class="btns">
     <button class="primary" id="boomBtn">✦ 放烟花</button>
@@ -299,11 +165,11 @@ input[type=text]:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,141,169,.12)
     <div id="micTrack"><div id="micBar"></div></div>
   </div>
   <div class="mini-row">
-    <button class="ghost" id="blowBtn">💨 吹灭</button>
-    <button class="ghost" id="micBtn">🎤 吹气</button>
-    <button class="ghost" id="lightsBtn">🌙 关灯</button>
-    <button class="ghost" id="randomBtn">🎲 随机</button>
-    <button class="ghost" id="saveBtn">📸 保存</button>
+    <button class="ghost" id="blowBtn">吹灭</button>
+    <button class="ghost" id="micBtn">吹气</button>
+    <button class="ghost" id="lightsBtn">关灯</button>
+    <button class="ghost" id="randomBtn">随机</button>
+    <button class="ghost" id="saveBtn">保存</button>
   </div>
 
   <div class="scroll-cue">向下滑动 · 定制你的蛋糕 ↓</div>
@@ -380,7 +246,7 @@ input[type=text]:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,141,169,.12)
 </div>
 
 <div class="sticky-bar" id="stickyBar">
-  <button class="ghost" id="goCustomizeBtn">✏️ 定制蛋糕</button>
+  <button class="ghost" id="goCustomizeBtn">定制蛋糕</button>
   <button class="primary" id="goGenBtn">生成我的链接</button>
 </div>
 
@@ -671,7 +537,7 @@ function renderCake(){
    scene.appendChild(cg);
   }
  }
- $("blowBtn").textContent=state.lit.some(Boolean)?"💨 吹灭":"🔥 点燃";
+ $("blowBtn").textContent=state.lit.some(Boolean)?"吹灭":"点燃";
 }
 </script>
 
@@ -903,7 +769,7 @@ async function toggleMic(){
  const src=ac.createMediaStreamSource(micStream);
  micAnalyser=ac.createAnalyser();micAnalyser.fftSize=1024;
  src.connect(micAnalyser);
- $("micBtn").textContent="🎤 关闭";$("micBtn").classList.add("on");
+ $("micBtn").textContent="关闭";$("micBtn").classList.add("on");
  $("micWrap").classList.add("show");
  toast("对着手机吹气试试");
  const buf=new Uint8Array(micAnalyser.fftSize);
@@ -926,7 +792,7 @@ async function toggleMic(){
 function stopMic(){
  if(micStream)micStream.getTracks().forEach(t=>t.stop());
  micStream=null;cancelAnimationFrame(micRAF);
- $("micBtn").textContent="🎤 吹气";$("micBtn").classList.remove("on");
+ $("micBtn").textContent="吹气";$("micBtn").classList.remove("on");
  $("micWrap").classList.remove("show");$("micBar").style.width="0%";$("micPct").textContent="0%";
 }
 $("micBtn").addEventListener("click",toggleMic);
@@ -935,7 +801,7 @@ $("micBtn").addEventListener("click",toggleMic);
 $("lightsBtn").addEventListener("click",()=>{
  state.lightsOff=!state.lightsOff;
  document.body.classList.toggle("lights-off",state.lightsOff);
- $("lightsBtn").textContent=state.lightsOff?"💡 开灯":"🌙 关灯";
+ $("lightsBtn").textContent=state.lightsOff?"开灯":"关灯";
  $("lightsBtn").classList.toggle("on",state.lightsOff);
  renderCake();
  if(state.lightsOff)toast("关灯了，吹灭蜡烛许个愿");
@@ -1066,17 +932,7 @@ function generateShare(scroll){
  $("linkOut").textContent=shareUrl;
  const qr=$("qr");
  qr.style.display="block";$("qrHint").textContent="长按保存二维码，或复制链接转发好友";
- let qrAttempt=0;
- qr.onerror=()=>{
-  if(qrAttempt===0){
-   qrAttempt=1;
-   $("qrHint").textContent="正在切换二维码服务…";
-   qr.src="https://quickchart.io/qr?size=440&margin=2&text="+encodeURIComponent(shareUrl);
-  }else{
-   qr.style.display="none";
-   $("qrHint").textContent="二维码暂时加载失败，请检查网络；也可以复制上方链接分享。";
-  }
- };
+ qr.onerror=()=>{qr.style.display="none";$("qrHint").textContent="二维码加载失败，复制链接转发也可以";};
  qr.src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encodeURIComponent(shareUrl);
  $("result").style.display="block";
  if(scroll)$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -1116,13 +972,16 @@ $("previewBtn").addEventListener("click",()=>{
 });
 
 /* ---------- 初始化 ---------- */
-if(hasParams)$("panelSub").textContent="这是朋友分享给你的专属蛋糕，二维码已自动生成。你也可以修改蛋糕和祝福，再点下方按钮生成自己的专属链接与二维码，继续分享给其他人。";
+if(hasParams)$("panelSub").textContent="上面是朋友为你定制的这一款。你可以直接改层数、口味、装饰、蜡烛和祝福，改完点下面「生成专属链接和二维码」，就能生成你自己的新链接再发给下一个人。";
 syncLit(true);
 syncPanel();
 renderText();
 renderCake();
-// 收到朋友分享的专属链接时，自动展示该蛋糕的二维码；接收者也能修改后生成自己的新链接和二维码。
-if(hasParams)generateShare(false);
+</script>
+<script>
+(function(){var bar=document.getElementById("stickyBar"),panel=document.getElementById("panel");
+if(!bar||!panel||!("IntersectionObserver" in window))return;
+new IntersectionObserver(function(es){es.forEach(function(e){bar.classList.toggle("hidden",e.isIntersecting);});},{threshold:0}).observe(panel);})();
 </script>
 </body>
 </html>
