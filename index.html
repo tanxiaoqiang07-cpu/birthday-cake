@@ -33,7 +33,7 @@ font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;transition:
 /* 分享页纯展示：无定制页、无底栏、无改款按钮 */
 body.share-mode .page-customize,body.share-mode .sticky-bar,body.share-mode .scroll-cue,body.share-mode #randomBtn,body.share-mode #saveBtn{display:none!important}
 body.share-mode .page-hero{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
-body.share-mode .mini-row{grid-template-columns:repeat(3,1fr)}
+body.share-mode .mini-row{grid-template-columns:repeat(2,1fr)}
 body.share-mode #cakeSvg{width:min(368px,92vw)}
 body.share-mode .btns{margin-top:20px}
 .sticky-bar button{min-height:46px;font-size:14px}
@@ -67,8 +67,8 @@ button:active{transform:scale(.96)}
 .primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 10px 28px rgba(255,122,162,.42),inset 0 1px 0 rgba(255,255,255,.5)}
 .ghost{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px)}
 .ghost.on{background:rgba(255,183,201,.28);border-color:var(--rose)}
-.mini-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;font-family:-apple-system,"PingFang SC",sans-serif}
-.mini-row button{min-height:44px;font-size:12.5px;padding:8px 2px;font-weight:500;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16)}
+.mini-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-family:-apple-system,"PingFang SC",sans-serif}
+.mini-row button{min-height:44px;font-size:13px;padding:8px 2px;font-weight:500;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16)}
 #micWrap{display:none;margin:14px auto 0;max-width:340px;font-family:-apple-system,"PingFang SC",sans-serif}
 #micWrap.show{display:block}
 #micWrap .lab{display:flex;justify-content:space-between;font-size:12px;color:#c9d2f5;margin-bottom:6px}
@@ -182,8 +182,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
     <div id="micTrack"><div id="micBar"></div></div>
   </div>
   <div class="mini-row">
-    <button class="ghost" id="blowBtn">吹灭</button>
-    <button class="ghost" id="micBtn">吹气</button>
+    <button class="ghost" id="micBtn">吹蜡烛</button>
     <button class="ghost" id="lightsBtn">关灯</button>
     <button class="ghost" id="randomBtn">随机</button>
     <button class="ghost" id="saveBtn">保存</button>
@@ -559,7 +558,6 @@ function renderCake(){
    scene.appendChild(cg);
   }
  }
- $("blowBtn").textContent=state.lit.some(Boolean)?"吹灭":"点燃";
 }
 </script>
 
@@ -718,7 +716,6 @@ function extinguishAll(){
  setTimeout(()=>{state.smoke=[];renderCake();},1750);
  afterExtinguish();
 }
-$("blowBtn").addEventListener("click",extinguishAll);
 $("outAllBtn").addEventListener("click",()=>{if(state.lit.some(Boolean))extinguishAll();});
 $("lightAllBtn").addEventListener("click",()=>{syncLit(true);state.smoke=[];renderCake();toast("全部点燃 🔥");});
 function openCard(){
@@ -810,13 +807,13 @@ startMusic();musicLabel();
 let micStream=null,micRAF=0,micAnalyser=null,lastBlow=0;
 async function toggleMic(){
  if(micStream){stopMic();return;}
- if(!state.lit.some(Boolean)){toast("蜡烛已经全灭了，先重新点燃");return;}
+ if(!state.lit.some(Boolean)){extinguishAll();return;}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  toast("当前浏览器不支持吹气感应");return;
+  toast("不支持吹气感应，已帮你吹灭");extinguishAll();return;
  }
  try{
   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
- }catch(e){toast("没拿到麦克风权限，点蜡烛也能吹灭");return;}
+ }catch(e){toast("没拿到麦克风权限，已帮你吹灭");extinguishAll();return;}
  const ac=ensureCtx();if(ac&&ac.state==="suspended")ac.resume();
  const src=ac.createMediaStreamSource(micStream);
  micAnalyser=ac.createAnalyser();micAnalyser.fftSize=1024;
@@ -844,7 +841,7 @@ async function toggleMic(){
 function stopMic(){
  if(micStream)micStream.getTracks().forEach(t=>t.stop());
  micStream=null;cancelAnimationFrame(micRAF);
- $("micBtn").textContent="吹气";$("micBtn").classList.remove("on");
+ $("micBtn").textContent="吹蜡烛";$("micBtn").classList.remove("on");
  $("micWrap").classList.remove("show");$("micBar").style.width="0%";$("micPct").textContent="0%";
 }
 $("micBtn").addEventListener("click",toggleMic);
