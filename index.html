@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f5d9a8;--rose:#ffb7c9;--accent:#ff7aa2;--accent2:#ffb26b;--ink:#3d2b26;--sub:#8b6f63;--line:rgba(168,120,100,.18)}
-html,body{margin:0;padding:0;min-height:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;touch-action:pan-y;
+html,body{margin:0;padding:0;min-height:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;touch-action:auto;-webkit-overflow-scrolling:touch;
 font-family:"Songti SC","STSong","Noto Serif SC",-apple-system,"PingFang SC","Microsoft YaHei",serif;color:#fff;
 background:radial-gradient(120% 60% at 50% -6%,#2a3568 0%,#171e42 34%,#0b1026 62%,#060918 100%);background-attachment:fixed}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
@@ -21,7 +21,12 @@ background:radial-gradient(circle at 38% 36%,#fffbe9,#f3e3b3 55%,#d9c28a);box-sh
 #dim{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s;
 background:radial-gradient(circle at 50% 46%,rgba(255,190,100,.10) 0%,rgba(4,5,18,.78) 58%,rgba(2,3,12,.92) 100%)}
 body.lights-off #dim{opacity:1}
-.wrap{position:relative;z-index:3;max-width:520px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));text-align:center}
+.wrap{position:relative;z-index:3;max-width:520px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top)) 18px calc(118px + env(safe-area-inset-bottom));text-align:center}
+.sticky-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;
+width:min(484px,calc(100vw - 24px));display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:999px;
+background:rgba(10,13,34,.72);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px);box-shadow:0 16px 42px rgba(0,0,0,.5);
+font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.sticky-bar button{min-height:50px}
 .eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;letter-spacing:.5em;text-indent:.5em;color:var(--gold);opacity:.95}
 .eyebrow::before,.eyebrow::after{content:"";width:32px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .eyebrow::after{background:linear-gradient(90deg,var(--gold),transparent)}
@@ -98,7 +103,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent);cursor:point
 #qr{width:min(220px,72vw);height:auto;aspect-ratio:1;margin:14px auto 6px;display:block;background:#fff;border-radius:12px}
 .small{font-size:12px;color:#a08b80;line-height:1.7}
 .foot{margin-top:26px;color:#8f9bd6;font-size:12px;font-family:-apple-system,"PingFang SC",sans-serif;letter-spacing:.06em}
-.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(10,12,28,.9);color:#fff;
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(10,12,28,.9);color:#fff;
 padding:11px 18px;border-radius:999px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;max-width:92vw;
 font-family:-apple-system,"PingFang SC",sans-serif}
 .toast.show{opacity:1;transform:translateX(-50%)}
@@ -170,7 +175,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
 
   <section class="panel" id="panel">
     <h2>定制你的电子生日蛋糕</h2>
-    <p class="sub">层数、口味、装饰、蜡烛和祝福都能改，上面实时预览。改好生成专属链接和二维码，发给朋友扫码打开，就是你定制的这一款。</p>
+    <p class="sub" id="panelSub">层数、口味、装饰、蜡烛和祝福都能改，上面实时预览。改好生成专属链接和二维码，发给朋友扫码打开，就是你定制的这一款。</p>
     <div class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="base">🎂 胚体</button>
       <button class="tab-btn" data-tab="toppings">🍓 装饰</button>
@@ -237,6 +242,11 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
   </section>
 
   <div class="foot">电子生日蛋糕 · 扫码打开 · 蛋糕与文案可自定义</div>
+</div>
+
+<div class="sticky-bar" id="stickyBar">
+  <button class="ghost" id="goCustomizeBtn">✏️ 定制蛋糕</button>
+  <button class="primary" id="goGenBtn">生成我的链接</button>
 </div>
 
 <div class="modal" id="wishModal" role="dialog" aria-modal="true">
@@ -909,9 +919,12 @@ function buildUrl(){
  q.set("cm",state.cmode);
  if(state.cmode==="number")q.set("cn",state.cnumber||"18");else q.set("cc",state.ccount);
  q.set("cs",state.cstyle);
- return location.origin+location.pathname+"?"+q.toString();
+ const base=(location.protocol==="http:"||location.protocol==="https:")
+  ? location.origin+location.pathname
+  : "https://tanxiaoqiang07-cpu.github.io/birthday-cake/";
+ return base+"?"+q.toString();
 }
-$("genBtn").addEventListener("click",()=>{
+function generateShare(scroll){
  shareUrl=buildUrl();
  $("linkOut").textContent=shareUrl;
  const qr=$("qr");
@@ -919,9 +932,26 @@ $("genBtn").addEventListener("click",()=>{
  qr.onerror=()=>{qr.style.display="none";$("qrHint").textContent="二维码加载失败，复制链接转发也可以";};
  qr.src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encodeURIComponent(shareUrl);
  $("result").style.display="block";
- $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
- toast("专属链接和二维码生成好了");
+ if(scroll)$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("genBtn").addEventListener("click",()=>{generateShare(true);toast("专属链接和二维码生成好了");});
+$("goCustomizeBtn").addEventListener("click",()=>{
+ $("panel").scrollIntoView({behavior:"smooth",block:"start"});
 });
+$("goGenBtn").addEventListener("click",()=>{generateShare(true);toast("你的专属链接生成好了");});
+/* 已生成后继续改，链接和二维码跟着更新，不用再点一次生成 */
+let refreshTimer=null;
+function refreshShareIfShown(){
+ if($("result").style.display!=="block")return;
+ clearTimeout(refreshTimer);
+ refreshTimer=setTimeout(()=>generateShare(false),450);
+}
+$("panel").addEventListener("input",refreshShareIfShown);
+$("panel").addEventListener("click",e=>{
+ if(e.target.closest("#genBtn,#copyBtn,#previewBtn"))return;
+ refreshShareIfShown();
+});
+$("randomBtn").addEventListener("click",refreshShareIfShown);
 $("copyBtn").addEventListener("click",async()=>{
  if(!shareUrl)shareUrl=buildUrl();
  try{await navigator.clipboard.writeText(shareUrl);toast("链接已复制");}
@@ -933,9 +963,13 @@ $("copyBtn").addEventListener("click",async()=>{
   ta.remove();
  }
 });
-$("previewBtn").addEventListener("click",()=>{location.href=shareUrl||buildUrl();});
+$("previewBtn").addEventListener("click",()=>{
+ const u=shareUrl||buildUrl();
+ if(!window.open(u,"_blank"))location.href=u;
+});
 
 /* ---------- 初始化 ---------- */
+if(hasParams)$("panelSub").textContent="上面是朋友为你定制的这一款。你可以直接改层数、口味、装饰、蜡烛和祝福，改完点下面「生成专属链接和二维码」，就能生成你自己的新链接再发给下一个人。";
 syncLit(true);
 syncPanel();
 renderText();
