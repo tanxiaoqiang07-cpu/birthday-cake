@@ -568,10 +568,12 @@ function renderCake(){
 /* ---------- 烟花夜空 ---------- */
 const canvas=$("sky"),ctx=canvas.getContext("2d");
 let W=0,H=0,DPR=1,stars=[],rockets=[],parts=[];
-const MAXP=(navigator.hardwareConcurrency||4)<=4?1100:1800;
-const PALETTES=[["#ffd166","#ff9f1c","#fff3b0"],["#ff8fab","#ff5d8f","#ffc2d4"],
- ["#8ecae6","#48cae4","#caf0f8"],["#b8f1cc","#57cc99","#eafff3"],
- ["#cdb4db","#a06cd5","#f1e6ff"],["#ffb26b","#ff7aa2","#ffe5ec"]];
+const MAXP=(navigator.hardwareConcurrency||4)<=4?1700:2700;
+const PALETTES=[["#ffd166","#ff9f1c","#fff3b0","#ff595e","#ffffff"],["#ff8fab","#ff5d8f","#ffc2d4","#ffd166","#ffffff"],
+ ["#8ecae6","#48cae4","#caf0f8","#4361ee","#ffffff"],["#b8f1cc","#57cc99","#eafff3","#ffd166","#ffffff"],
+ ["#cdb4db","#a06cd5","#f1e6ff","#ff8fab","#ffffff"],["#ffb26b","#ff7aa2","#ffe5ec","#ffd166","#ffffff"],
+ ["#ff595e","#ffca3a","#8ac926","#1982c4","#ff8fab","#ffffff"],
+ ["#f72585","#7209b7","#3a86ff","#00f5d4","#fee440","#ffffff"]];
 function resize(){
  DPR=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;
  canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -588,17 +590,31 @@ function launch(x,y){
   type:["peony","willow","ring","strobe"][Math.floor(Math.random()*4)]});
 }
 function explode(r){
- const n=r.type==="willow"?90:120;
+ const scale=Math.min(W,520)/390; /* 大屏炸得更大，手机也铺满夜空 */
+ const n=r.type==="willow"?175:230;
  for(let i=0;i<n;i++){
   if(parts.length>MAXP)break;
-  let a=Math.random()*6.283,sp=Math.pow(Math.random(),.55)*4.6+.6;
-  if(r.type==="ring"){a=i/n*6.283;sp=3.9+Math.random()*.35;}
-  parts.push({x:r.tx,y:r.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
-   life:1,decay:.008+Math.random()*.009,
+  let a=Math.random()*6.283,sp=(Math.pow(Math.random(),.5)*6.4+.8)*scale;
+  if(r.type==="ring"){a=i/n*6.283;sp=(5.6+Math.random()*.5)*scale;}
+  parts.push({x:r.tx,y:r.ty,px:r.tx,py:r.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+   life:1,decay:.0055+Math.random()*.0065,
    col:r.pal[Math.floor(Math.random()*r.pal.length)],
-   grav:r.type==="willow"?.022:.045,drag:r.type==="willow"?.982:.972,
-   size:1.4+Math.random()*1.7,strobe:r.type==="strobe"});
+   grav:r.type==="willow"?.02:.04,drag:r.type==="willow"?.984:.976,
+   size:2.4+Math.random()*2.4,strobe:r.type==="strobe"});
  }
+ /* 内层小花：慢速异色芯，炸开是双层 */
+ const pal2=PALETTES[Math.floor(Math.random()*PALETTES.length)];
+ for(let i=0;i<70;i++){
+  if(parts.length>MAXP)break;
+  const a=i/70*6.283+Math.random()*.12,sp=(2.1+Math.random()*.7)*scale;
+  parts.push({x:r.tx,y:r.ty,px:r.tx,py:r.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+   life:1,decay:.006+Math.random()*.006,
+   col:pal2[Math.floor(Math.random()*pal2.length)],
+   grav:.032,drag:.98,size:2.0+Math.random()*1.9,strobe:false});
+ }
+ /* 爆心闪光 */
+ parts.push({x:r.tx,y:r.ty,px:r.tx,py:r.ty,vx:0,vy:0,life:1,decay:.09,
+  col:"#ffffff",grav:0,drag:1,size:26*scale,strobe:false,flash:true});
 }
 function confettiBurst(){
  const cols=["#ff595e","#ffca3a","#8ac926","#1982c4","#ff8fab","#ffffff"];
@@ -622,26 +638,40 @@ function frame(){
  ctx.globalAlpha=1;ctx.globalCompositeOperation="lighter";
  rockets=rockets.filter(r=>{
   r.x+=(r.tx-r.x)*.045;r.y+=r.vy;r.vy+=.055;
-  ctx.fillStyle="#ffe9b8";ctx.beginPath();ctx.arc(r.x,r.y,2.1,0,6.283);ctx.fill();
-  ctx.strokeStyle="rgba(255,200,120,.4)";ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.moveTo(r.x,r.y+3);ctx.lineTo(r.x,r.y+15);ctx.stroke();
+  ctx.fillStyle="#fff3d6";ctx.beginPath();ctx.arc(r.x,r.y,2.8,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(255,205,130,.65)";ctx.lineWidth=2.2;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(r.x,r.y+3);ctx.lineTo(r.x+(Math.random()*4-2),r.y+22);ctx.stroke();
+  if(parts.length<MAXP)parts.push({x:r.x,y:r.y+6,px:r.x,py:r.y+6,
+   vx:Math.random()*1.2-.6,vy:1+Math.random(),life:.7,decay:.05,
+   col:"#ffd166",grav:.02,drag:.96,size:1.3,strobe:false});
   if(r.y<=r.ty||r.vy>=-.6){explode(r);return false;}
   return true;
  });
  parts=parts.filter(p=>{
+  p.px=p.x;p.py=p.y;
   p.vx*=p.drag;p.vy=p.vy*p.drag+p.grav;p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
   if(p.life<=0)return false;
-  ctx.globalAlpha=p.strobe?(Math.sin(tick*.9+p.x)>.1?p.life:p.life*.12):p.life;
-  ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life+.4,0,6.283);ctx.fill();
+  const al=p.strobe?(Math.sin(tick*.9+p.x)>.1?p.life:p.life*.12):p.life;
+  if(p.flash){
+   ctx.globalAlpha=al*.55;ctx.fillStyle=p.col;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.15-al*.5),0,6.283);ctx.fill();
+   return true;
+  }
+  /* 拖尾：从上一帧位置拉一条光线，烟花更绚烂 */
+  ctx.globalAlpha=al*.75;ctx.strokeStyle=p.col;
+  ctx.lineWidth=Math.max(.7,p.size*p.life*.85);ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(p.px-p.vx*2.6,p.py-p.vy*2.6);ctx.lineTo(p.x,p.y);ctx.stroke();
+  ctx.globalAlpha=al;ctx.fillStyle=p.col;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life+.5,0,6.283);ctx.fill();
   return true;
  });
  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-for(let i=0;i<5;i++)setTimeout(()=>launch(),260+i*340);
-setInterval(()=>{if(!document.hidden)launch();},2900);
-$("boomBtn").addEventListener("click",()=>{for(let i=0;i<7;i++)setTimeout(()=>launch(),i*150);});
+for(let i=0;i<8;i++)setTimeout(()=>launch(),200+i*260);
+setInterval(()=>{if(!document.hidden){launch();if(Math.random()<.45)setTimeout(()=>launch(),420);}},2000);
+$("boomBtn").addEventListener("click",()=>{for(let i=0;i<12;i++)setTimeout(()=>launch(),i*130);});
 document.addEventListener("click",e=>{
  if(e.target.closest("button,input,textarea,label,.panel,.modal,.candle-hit"))return;
  launch(e.clientX,e.clientY);
@@ -663,7 +693,7 @@ function puffSound(){
  }catch(e){}
 }
 function celebrate(){
- for(let i=0;i<9;i++)setTimeout(()=>launch(),i*170);
+ for(let i=0;i<14;i++)setTimeout(()=>launch(),i*140);
  confettiBurst();
  toast("✨ 许个愿吧，愿望一定会实现");
  clearTimeout(celebrTimer);
