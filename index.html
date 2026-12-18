@@ -1066,7 +1066,17 @@ function generateShare(scroll){
  $("linkOut").textContent=shareUrl;
  const qr=$("qr");
  qr.style.display="block";$("qrHint").textContent="长按保存二维码，或复制链接转发好友";
- qr.onerror=()=>{qr.style.display="none";$("qrHint").textContent="二维码加载失败，复制链接转发也可以";};
+ let qrAttempt=0;
+ qr.onerror=()=>{
+  if(qrAttempt===0){
+   qrAttempt=1;
+   $("qrHint").textContent="正在切换二维码服务…";
+   qr.src="https://quickchart.io/qr?size=440&margin=2&text="+encodeURIComponent(shareUrl);
+  }else{
+   qr.style.display="none";
+   $("qrHint").textContent="二维码暂时加载失败，请检查网络；也可以复制上方链接分享。";
+  }
+ };
  qr.src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encodeURIComponent(shareUrl);
  $("result").style.display="block";
  if(scroll)$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -1106,11 +1116,13 @@ $("previewBtn").addEventListener("click",()=>{
 });
 
 /* ---------- 初始化 ---------- */
-if(hasParams)$("panelSub").textContent="上面是朋友为你定制的这一款。你可以直接改层数、口味、装饰、蜡烛和祝福，改完点下面「生成专属链接和二维码」，就能生成你自己的新链接再发给下一个人。";
+if(hasParams)$("panelSub").textContent="这是朋友分享给你的专属蛋糕，二维码已自动生成。你也可以修改蛋糕和祝福，再点下方按钮生成自己的专属链接与二维码，继续分享给其他人。";
 syncLit(true);
 syncPanel();
 renderText();
 renderCake();
+// 收到朋友分享的专属链接时，自动展示该蛋糕的二维码；接收者也能修改后生成自己的新链接和二维码。
+if(hasParams)generateShare(false);
 </script>
 </body>
 </html>
