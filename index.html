@@ -122,6 +122,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
 .card .ghost{color:var(--ink);border-color:var(--line);background:#fff}
 @media(max-width:380px){.wrap{padding-left:18px;padding-right:18px}.moon{width:30px;height:30px;right:16px}h1{font-size:26px}.msg{font-size:14.5px}.btns{gap:8px}button{font-size:14px}.mini-row button{font-size:11.5px}.grid3{gap:6px}.chip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.glow,.flame-group,.flame-halo,.scroll-cue{animation:none}}
+body.recipient-mode #panel,body.recipient-mode #customizeCue,body.recipient-mode #stickyBar,body.recipient-mode #randomBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -172,7 +173,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
     <button class="ghost" id="saveBtn">保存</button>
   </div>
 
-  <div class="scroll-cue">向下滑动 · 定制你的蛋糕 ↓</div>
+  <div class="scroll-cue" id="customizeCue">向下滑动 · 定制你的蛋糕 ↓</div>
 
   <section class="panel" id="panel">
     <h2>定制你的电子生日蛋糕</h2>
@@ -242,7 +243,7 @@ box-shadow:0 30px 70px rgba(0,0,0,.55);font-family:-apple-system,"PingFang SC",s
     </div>
   </section>
 
-  <div class="foot">电子生日蛋糕 · 扫码打开 · 蛋糕与文案可自定义</div>
+  <div class="foot" id="foot">电子生日蛋糕 · 扫码打开 · 蛋糕与文案可自定义</div>
 </div>
 
 <div class="sticky-bar" id="stickyBar">
@@ -956,11 +957,11 @@ function generateShare(scroll){
  $("result").style.display="block";
  if(scroll)$("result").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-$("genBtn").addEventListener("click",()=>{generateShare(true);toast("专属链接和二维码生成好了");});
-$("goCustomizeBtn").addEventListener("click",()=>{
+if(!hasParams)$("genBtn").addEventListener("click",()=>{generateShare(true);toast("专属链接和二维码生成好了");});
+if(!hasParams)$("goCustomizeBtn").addEventListener("click",()=>{
  $("panel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("goGenBtn").addEventListener("click",()=>{generateShare(true);toast("你的专属链接生成好了");});
+if(!hasParams)$("goGenBtn").addEventListener("click",()=>{generateShare(true);toast("你的专属链接生成好了");});
 /* 已生成后继续改，链接和二维码跟着更新，不用再点一次生成 */
 let refreshTimer=null;
 function refreshShareIfShown(){
@@ -968,13 +969,13 @@ function refreshShareIfShown(){
  clearTimeout(refreshTimer);
  refreshTimer=setTimeout(()=>generateShare(false),450);
 }
-$("panel").addEventListener("input",refreshShareIfShown);
-$("panel").addEventListener("click",e=>{
+if(!hasParams)$("panel").addEventListener("input",refreshShareIfShown);
+if(!hasParams)$("panel").addEventListener("click",e=>{
  if(e.target.closest("#genBtn,#copyBtn,#previewBtn"))return;
  refreshShareIfShown();
 });
-$("randomBtn").addEventListener("click",refreshShareIfShown);
-$("copyBtn").addEventListener("click",async()=>{
+if(!hasParams)$("randomBtn").addEventListener("click",refreshShareIfShown);
+if(!hasParams)$("copyBtn").addEventListener("click",async()=>{
  if(!shareUrl)shareUrl=buildUrl();
  try{await navigator.clipboard.writeText(shareUrl);toast("链接已复制");}
  catch(e){
@@ -985,13 +986,21 @@ $("copyBtn").addEventListener("click",async()=>{
   ta.remove();
  }
 });
-$("previewBtn").addEventListener("click",()=>{
+if(!hasParams)$("previewBtn").addEventListener("click",()=>{
  const u=shareUrl||buildUrl();
  if(!window.open(u,"_blank"))location.href=u;
 });
 
 /* ---------- 初始化 ---------- */
-if(hasParams)$("panelSub").textContent="上面是朋友为你定制的这一款。你可以直接改层数、口味、装饰、蜡烛和祝福，改完点下面「生成专属链接和二维码」，就能生成你自己的新链接再发给下一个人。";
+if(hasParams){
+ document.body.classList.add("recipient-mode");
+ $("panel").hidden=true;
+ $("customizeCue").hidden=true;
+ $("stickyBar").hidden=true;
+ $("randomBtn").hidden=true;
+ $("panelSub").textContent="这是朋友专门为你准备的生日蛋糕。尽情欣赏、放烟花、吹蜡烛吧！";
+ $("foot") && ($("foot").textContent="电子生日蛋糕 · 祝你生日快乐");
+}
 syncLit(true);
 syncPanel();
 renderText();
